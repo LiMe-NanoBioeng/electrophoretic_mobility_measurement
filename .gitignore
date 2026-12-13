@@ -1,0 +1,7 @@
+# measurement data stays on the instrument PC
+data/
+*.tif
+*.mat
+
+__pycache__/
+*.pyc

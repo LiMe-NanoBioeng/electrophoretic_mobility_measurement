@@ -1,0 +1,64 @@
+# Settings for one mobility measurement. Copy this file per chip / experiment.
+# Lines marked CHECK must be confirmed on your bench before the first real run.
+
+[sample]
+name = "test"
+
+[arduino]                       # stock Micro-Manager Arduino sketch (pins 8-13 = bits 0-5)
+hub = "Arduino-Hub"
+switch = "Arduino-Switch"
+shutter = "Arduino-Shutter"
+camera_pin = 13
+labsmith_pin = 12               # was the bright-field lamp: unplug the lamp first, see README
+
+[led_pins]                      # from the epiLED group in Micro-Manager (read 2026-12-13)
+uv = 8                          # 365 nm
+blue = 9                        # 470 nm, excites the green fluorescence
+green = 10                      # 565 nm, excites rhodamine B
+red = 11                        # 625 nm
+
+[led_ms]                        # LED time per colour = brightness; can be changed in the GUI
+blue = 50.0
+green = 50.0
+
+[camera]
+exposure_ms = 100.0             # constant; every led_ms must fit in it
+led_delay_ms = 0.0              # 0 = LED and camera line rise together. See README "Brightness"
+frame_interval_ms = 280.0       # trigger-to-trigger time; 2022 runs averaged about 277 ms
+buffer_mb = 1024
+# Camera property = value. Names and values confirmed on the C11440-10C with "probe".
+[camera.properties]
+"TRIGGER SOURCE" = "EXTERNAL"
+"TRIGGER ACTIVE" = "EDGE"
+"TriggerPolarity" = "POSITIVE"
+
+[stage]
+direction = [1.0, 0.0]          # CHECK: unit vector from the cross towards the detection point
+detection_distance_mm = 5.0
+max_travel_mm = 25.0            # refuses any longer move
+tolerance_um = 10.0
+timeout_s = 30.0
+
+[protocol]                      # one cycle = one frame of every channel
+channels = ["blue", "green"]
+cross_cycles = 2                # frames at the cross right after injection
+detect_cycles = 400             # frames at the detection point
+
+[field]
+resistivity_ohm_m = 35.1        # buffer resistivity used in MobilityMeasurement.m
+channel_area_m2 = 1.6283185e-9  # 20um*50um + pi*(20um)^2/2
+mean_current_A = 0.0            # used only when the meter gave no usable current; 0 = not given
+
+[ammeter]
+kind = "keithley6487"           # "none" = no meter, type the mean current instead
+port = "COM10"
+baud = 9600                     # meter: RS-232, 8 bits, no parity, TX terminator CR, flow none
+period_s = 0.5                  # one reading takes about 0.4 s
+
+[analysis]
+roi = [0, 0, 0, 0]              # x, y, width, height in pixels; can be drawn in the GUI
+marker_channel = "green"        # channel with the neutral marker (rhodamine B)
+marker_peak = "first"           # "first": analytes arrive after the marker (anions)
+[analysis.peaks]                # number of peaks expected in each channel
+blue = 1
+green = 1
